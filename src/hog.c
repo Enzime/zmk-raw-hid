@@ -94,6 +94,13 @@ static ssize_t write_ctrl_point(struct bt_conn *conn, const struct bt_gatt_attr 
     return len;
 }
 
+// Who may send reports over Bluetooth, see `CONFIG_RAW_HID_BT_WRITE_AUTHEN`
+#if IS_ENABLED(CONFIG_RAW_HID_BT_WRITE_AUTHEN)
+#define RAW_HID_BT_PERM_WRITE BT_GATT_PERM_WRITE_AUTHEN
+#else
+#define RAW_HID_BT_PERM_WRITE BT_GATT_PERM_WRITE_ENCRYPT
+#endif
+
 /* HID Service Declaration */
 BT_GATT_SERVICE_DEFINE(
     raw_hog_svc, BT_GATT_PRIMARY_SERVICE(BT_UUID_HIDS),
@@ -114,7 +121,7 @@ BT_GATT_SERVICE_DEFINE(
     // receive from host
     BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT,
                            BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE | BT_GATT_CHRC_WRITE_WITHOUT_RESP,
-                           BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT, NULL,
+                           BT_GATT_PERM_READ_ENCRYPT | RAW_HID_BT_PERM_WRITE, NULL,
                            write_hids_raw_hid_report, NULL),
     BT_GATT_DESCRIPTOR(BT_UUID_HIDS_REPORT_REF, BT_GATT_PERM_READ_ENCRYPT, read_hids_report_ref,
                        NULL, &raw_hid_report_output),

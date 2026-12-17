@@ -18,3 +18,11 @@ config RAW_HID_REPORT_SIZE
 config RAW_HID_DEVICE
     string "Raw HID Device"
     default HID_1
+
+config RAW_HID_BT_WRITE_AUTHEN
+    bool "Only take Bluetooth reports from hosts paired with MITM protection"
+    help
+      Only accept the reports a host sends over Bluetooth from one paired
+      with protection against a man in the middle, such as by passkey entry,
+      instead of from any paired host. For reports that do something
+      sensitive, such as updating the firmware.
